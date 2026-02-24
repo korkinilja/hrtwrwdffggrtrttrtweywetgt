@@ -25,7 +25,7 @@ SUFFIX_MAP = {
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 
-NUM_WORKERS = 3
+NUM_THREADS = 3
 
 LOG_RECORDS = []
 LOG_LOCK = threading.Lock()
@@ -89,7 +89,7 @@ def main():
     task_queue = Queue()
 
     threads = []
-    for i in range(NUM_WORKERS):
+    for i in range(NUM_THREADS):
         t = threading.Thread(target = one_thread_tasks, args = (task_queue,), name = f"Thread-{i + 1}")
         t.start()
         threads.append(t)
@@ -106,7 +106,7 @@ def main():
 
     if tasks_count == 0:
         print("Нет входных изображений для обработки.")
-        for i in range(NUM_WORKERS):
+        for i in range(NUM_THREADS):
             task_queue.put(None)
         task_queue.join()
         for t in threads:
@@ -114,9 +114,9 @@ def main():
         return
 
     print(f"Найдено файлов для обработки: {tasks_count}")
-    print(f"Запущено потоков: {NUM_WORKERS}")
+    print(f"Запущено потоков: {NUM_THREADS}")
 
-    for i in range(NUM_WORKERS):
+    for i in range(NUM_THREADS):
         task_queue.put(None)
 
     task_queue.join()
